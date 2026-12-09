@@ -1,6 +1,6 @@
 Package: MITIGRE
 Title: Modèle Intégré de Transfert Isotopique Global des Ressources en Eau
-Version: 2.0.0
+Version: 2.0.1
 Authors@R: c(
     person("Guillaume", "Cinkus", email = "guillaume.cinkus@gmail.com", role = c("aut", "cre")),
     person("Vincent", "Marc", role = "aut"))

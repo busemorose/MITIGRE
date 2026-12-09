@@ -41,7 +41,8 @@ The data import field allows to load a file with the following conditions:
 -   The data must be a plain text file
 -   The file must have two columns representing input concentration and observed concentration, respectively named `Cin` and `obs`, and an optional `date` column (`YYYY-MM-DD`, `DD/MM/YYYY` or decimal year)
 -   The columns must be semicolon-separated (comma or tab also accepted) and of the same length
--   Decimal separator is a dot `.`
+-   Decimal separator is a dot `.` or a comma `,` (with `;` or tab separators)
+-   `.csv` and `.txt` files are accepted, with or without UTF-8 BOM (e.g. Excel "CSV UTF-8")
 -   Missing values (`NA`) are allowed in `obs`
 
 Example files are provided with the package:

@@ -79,8 +79,13 @@ TIP_OBSPOS <- "Date d'une observation dans son pas de temps. Début : convention
 TIP_COMPAT <- "DM uniquement, pour retrouver un classeur TracerLPM : reproduit sa fonction DM (vérifié à 1e-9). TracerLPM arrondit la date d'échantillon au 1/24 d'an (1/12 si DP < 1), la recule d'un mois si elle tombe sur la grille et saute le premier incrément d'âge : la réponse est décalée d'environ un mois par rapport au Forward. Décoché (recommandé) : date exacte, intégrale complète."
 TIP_CORES <- "Nombre de processus utilisés en parallèle pour le Monte Carlo. Non disponible sous Windows (1 cœur)."
 TIP_TOL <- "Forward : le noyau est prolongé jusqu'à ce que la masse restante soit inférieure à la tolérance, dans la limite de K max pas."
-TIP_DATA <- "Texte délimité (; , ou tabulation), décimale « . », colonnes obs et Cin, colonne date optionnelle (AAAA-MM-JJ, JJ/MM/AAAA ou année décimale)."
+TIP_DATA <- "Texte délimité (; , ou tabulation), décimale « . » ou « , », fichier .csv, .txt…, colonnes obs et Cin, colonne date optionnelle (AAAA-MM-JJ, JJ/MM/AAAA ou année décimale)."
 
 zoom_brush <- function(id) {
   brushOpts(id, direction = "xy", resetOnNew = TRUE, delay = 60000, delayType = "debounce")
+}
+
+gear <- function(..., title = "Affichage") {
+  bslib::popover(tags$span(icon("gear"), style = "cursor:pointer; color:#6C7A86"), ...,
+                 title = title, placement = "left")
 }

@@ -42,14 +42,31 @@ parse_dates <- function(x) {
 }
 
 read_dataset <- function(path) {
-  first <- readLines(path, n = 1L, warn = FALSE)
-  sep <- if (grepl(";", first, fixed = TRUE)) ";" else if (grepl("\t", first, fixed = TRUE)) "\t" else ","
-  df <- utils::read.table(path, header = TRUE, sep = sep, dec = ".", stringsAsFactors = FALSE,
-                          na.strings = c("NA", "", "NaN", "na"), check.names = FALSE,
-                          quote = "\"", comment.char = "")
-  low <- tolower(trimws(names(df)))
+  raw <- readLines(path, warn = FALSE)
+  if (all(validUTF8(raw))) Encoding(raw) <- "UTF-8" else raw <- iconv(raw, "latin1", "UTF-8")
+  raw <- sub("^\ufeff", "", raw)
+  raw <- raw[nzchar(trimws(raw))]
+  if (length(raw) < 2) stop("Le fichier est vide ou ne contient qu'une ligne.")
+  head <- raw[1]
+  body <- raw[-1]
+  sep <- if (grepl(";", head, fixed = TRUE)) ";" else if (grepl("\t", head, fixed = TRUE)) "\t" else
+    if (grepl(",", head, fixed = TRUE)) "," else ""
+  dec <- if (sep != "," && any(grepl("[0-9],[0-9]", body))) "," else "."
+  hdr <- if (sep == "") strsplit(trimws(head), "[[:space:]]+")[[1]] else strsplit(head, sep, fixed = TRUE)[[1]]
+  hdr <- gsub("^[\"' ]+|[\"' ]+$", "", hdr)
+  tc <- textConnection(body)
+  on.exit(close(tc))
+  n_col <- max(length(hdr), utils::count.fields(tc, sep = sep, quote = "\"", comment.char = ""),
+               na.rm = TRUE)
+  df <- utils::read.table(text = body, header = FALSE, sep = sep, dec = dec, quote = "\"",
+                          comment.char = "", fill = TRUE, strip.white = TRUE,
+                          col.names = paste0("V", seq_len(n_col)), stringsAsFactors = FALSE,
+                          na.strings = c("NA", "", "NaN", "na", "#N/A"))
+  names(df)[seq_along(hdr)] <- hdr
+  low <- tolower(names(df))
   if (!all(c("obs", "cin") %in% low)) {
-    stop("Le fichier doit contenir au moins les colonnes 'obs' et 'Cin'.")
+    stop("Le fichier doit contenir au moins les colonnes 'obs' et 'Cin' (colonnes lues : ",
+         paste(hdr, collapse = ", "), ").")
   }
   out <- data.frame(obs = suppressWarnings(as.numeric(df[[which(low == "obs")[1]]])),
                     Cin = suppressWarnings(as.numeric(df[[which(low == "cin")[1]]])))

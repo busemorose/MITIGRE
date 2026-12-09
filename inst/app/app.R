@@ -30,11 +30,6 @@ no_results <- function(r) {
   validate(need(!is.null(r), "Lancez un calage depuis l'onglet Configuration."))
 }
 
-gear <- function(..., title = "Affichage") {
-  bslib::popover(tags$span(icon("gear"), style = "cursor:pointer; color:#6C7A86"), ...,
-                 title = title, placement = "left")
-}
-
 or_default <- function(x, default) if (isTruthy(x)) x else default
 
 eval_layers <- function(x, obs, ev, in_legend = FALSE) {
@@ -100,7 +95,8 @@ config_page <- bslib::layout_columns(
 
   bslib::card(
     bslib::card_header(label_info("Données", TIP_DATA)),
-    fileInput("file", NULL, accept = c(".csv", ".txt", "text/plain"),
+    fileInput("file", NULL, accept = c(".csv", ".txt", ".tsv", ".dat", "text/csv", "text/plain",
+                                         "text/tab-separated-values", "application/vnd.ms-excel"),
               buttonLabel = "Parcourir", placeholder = "Importer un fichier"),
     selectInput("isotope", "Traceur", ISOTOPES, selected = "18o"),
     selectInput("dt", "Pas de temps", DT_CHOICES, selected = "month")
